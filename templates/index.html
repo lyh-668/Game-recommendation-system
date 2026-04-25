@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>小游戏推荐系统</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 24px;
+        }
+        .container {
+            max-width: 880px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+        h1 {
+            margin-top: 0;
+        }
+        form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(240px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        select, button {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccd1d7;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        button {
+            background: #2f6fed;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #2257ba;
+        }
+        .full {
+            grid-column: 1 / -1;
+        }
+        .card {
+            border: 1px solid #e4e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .score {
+            color: #2f6fed;
+            font-weight: bold;
+        }
+        .hint {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>小体量游戏推荐系统</h1>
+        <p class="hint">不使用数据库，数据来自本地 JSON 文件。</p>
+
+        <form method="post">
+            <div>
+                <label for="genre">偏好类型</label>
+                <select name="genre" id="genre">
+                    <option value="">不限</option>
+                    <option value="动作">动作</option>
+                    <option value="休闲">休闲</option>
+                    <option value="策略">策略</option>
+                    <option value="解谜">解谜</option>
+                    <option value="RPG">RPG</option>
+                    <option value="模拟">模拟</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="platform">游戏平台</label>
+                <select name="platform" id="platform">
+                    <option value="">不限</option>
+                    <option value="PC">PC</option>
+                    <option value="Switch">Switch</option>
+                    <option value="PS5">PS5</option>
+                    <option value="Xbox">Xbox</option>
+                    <option value="Mobile">Mobile</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="difficulty">难度偏好</label>
+                <select name="difficulty" id="difficulty">
+                    <option value="">不限</option>
+                    <option value="简单">简单</option>
+                    <option value="中等">中等</option>
+                    <option value="困难">困难</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="duration">游玩时长</label>
+                <select name="duration" id="duration">
+                    <option value="">不限</option>
+                    <option value="短">短</option>
+                    <option value="中">中</option>
+                    <option value="长">长</option>
+                </select>
+            </div>
+
+            <div class="full">
+                <label for="multiplayer">多人需求</label>
+                <select name="multiplayer" id="multiplayer">
+                    <option value="">不限</option>
+                    <option value="yes">想要多人</option>
+                    <option value="no">只要单人</option>
+                </select>
+            </div>
+
+            <div class="full">
+                <button type="submit">生成推荐</button>
+            </div>
+        </form>
+
+        {% if recommendations %}
+            <h2>推荐结果（Top 5）</h2>
+            {% for game in recommendations %}
+                <div class="card">
+                    <h3>{{ game.name }}</h3>
+                    <p>综合评分：<span class="score">{{ game.score }}</span> | 用户口碑：{{ game.rating }}</p>
+                    <p>类型：{{ game.genres | join(" / ") }}</p>
+                    <p>平台：{{ game.platforms | join(" / ") }}</p>
+                    <p>难度：{{ game.difficulty }} | 时长：{{ game.duration }} | 多人：{{ "是" if game.multiplayer else "否" }}</p>
+                    <p>推荐原因：{{ game.reasons | join("，") if game.reasons else "无明显偏好匹配，按口碑推荐" }}</p>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</body>
+</html>

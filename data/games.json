@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Stardew Valley",
+    "genres": ["模拟", "休闲", "RPG"],
+    "platforms": ["PC", "Switch", "Mobile"],
+    "difficulty": "简单",
+    "multiplayer": true,
+    "duration": "长",
+    "rating": 9.2
+  },
+  {
+    "name": "Hades",
+    "genres": ["动作", "Roguelike"],
+    "platforms": ["PC", "Switch", "PS5"],
+    "difficulty": "中等",
+    "multiplayer": false,
+    "duration": "中",
+    "rating": 9.1
+  },
+  {
+    "name": "Overcooked! 2",
+    "genres": ["休闲", "派对", "动作"],
+    "platforms": ["PC", "Switch", "PS5", "Xbox"],
+    "difficulty": "中等",
+    "multiplayer": true,
+    "duration": "短",
+    "rating": 8.6
+  },
+  {
+    "name": "Sekiro",
+    "genres": ["动作", "冒险"],
+    "platforms": ["PC", "PS5", "Xbox"],
+    "difficulty": "困难",
+    "multiplayer": false,
+    "duration": "中",
+    "rating": 9.0
+  },
+  {
+    "name": "Minecraft",
+    "genres": ["沙盒", "生存", "休闲"],
+    "platforms": ["PC", "Switch", "Mobile", "PS5", "Xbox"],
+    "difficulty": "简单",
+    "multiplayer": true,
+    "duration": "长",
+    "rating": 9.4
+  },
+  {
+    "name": "Celeste",
+    "genres": ["平台跳跃", "动作"],
+    "platforms": ["PC", "Switch", "PS5"],
+    "difficulty": "困难",
+    "multiplayer": false,
+    "duration": "短",
+    "rating": 8.9
+  },
+  {
+    "name": "Portal 2",
+    "genres": ["解谜", "冒险"],
+    "platforms": ["PC"],
+    "difficulty": "中等",
+    "multiplayer": true,
+    "duration": "短",
+    "rating": 9.3
+  },
+  {
+    "name": "Civilization VI",
+    "genres": ["策略", "回合制"],
+    "platforms": ["PC", "Switch", "Mobile"],
+    "difficulty": "中等",
+    "multiplayer": true,
+    "duration": "长",
+    "rating": 8.8
+  }
+]
