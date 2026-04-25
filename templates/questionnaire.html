@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>兴趣问卷 - 游戏推荐</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 24px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #1a1a2e;
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-size: 24px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 32px;
+            font-size: 14px;
+        }
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+        .step {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e0e0e0;
+        }
+        .step.active {
+            background: #667eea;
+        }
+        .question {
+            margin-bottom: 28px;
+        }
+        .question-title {
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 14px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .question-title .q-num {
+            background: #667eea;
+            color: #fff;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .option-btn {
+            padding: 14px 16px;
+            border: 2px solid #e4e7eb;
+            border-radius: 10px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            color: #333;
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        .option-btn.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+        .tag-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .tag-btn {
+            padding: 8px 16px;
+            border: 2px solid #e4e7eb;
+            border-radius: 20px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            color: #555;
+            transition: all 0.2s ease;
+        }
+        .tag-btn:hover {
+            border-color: #667eea;
+        }
+        .tag-btn.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: #fff;
+        }
+        .optional-note {
+            font-size: 12px;
+            color: #999;
+            margin-top: 8px;
+        }
+        button[type="submit"] {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 20px;
+        }
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e4e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #fff;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 20px;
+        }
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 快速了解你的游戏偏好</h1>
+        <p class="subtitle">回答5个问题，为你生成个性化推荐</p>
+        
+        <div class="step-indicator">
+            <div class="step active"></div>
+            <div class="step active"></div>
+            <div class="step active"></div>
+            <div class="step active"></div>
+            <div class="step active"></div>
+        </div>
+
+        <form method="post">
+            <div class="question">
+                <div class="question-title">
+                    <span class="q-num">1</span>
+                    你最喜欢哪种游戏类型？
+                </div>
+                <div class="options-grid">
+                    <input type="hidden" name="genre" id="genre-input" value="">
+                    <button type="button" class="option-btn" data-value="动作" data-target="genre">⚔️ 动作</button>
+                    <button type="button" class="option-btn" data-value="休闲" data-target="genre">🧩 休闲</button>
+                    <button type="button" class="option-btn" data-value="策略" data-target="genre">♟️ 策略</button>
+                    <button type="button" class="option-btn" data-value="解谜" data-target="genre">🔮 解谜</button>
+                    <button type="button" class="option-btn" data-value="RPG" data-target="genre">⚔️ RPG</button>
+                    <button type="button" class="option-btn" data-value="模拟" data-target="genre">🏡 模拟</button>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">
+                    <span class="q-num">2</span>
+                    你主要用什么设备玩游戏？
+                </div>
+                <div class="options-grid">
+                    <input type="hidden" name="platform" id="platform-input" value="">
+                    <button type="button" class="option-btn" data-value="PC" data-target="platform">🖥️ PC</button>
+                    <button type="button" class="option-btn" data-value="Switch" data-target="platform">🎮 Switch</button>
+                    <button type="button" class="option-btn" data-value="PS5" data-target="platform">🎮 PS5</button>
+                    <button type="button" class="option-btn" data-value="Mobile" data-target="platform">📱 手机</button>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">
+                    <span class="q-num">3</span>
+                    你喜欢什么难度的游戏？
+                </div>
+                <div class="options-grid">
+                    <input type="hidden" name="difficulty" id="difficulty-input" value="">
+                    <button type="button" class="option-btn" data-value="简单" data-target="difficulty">🌸 轻松解压</button>
+                    <button type="button" class="option-btn" data-value="中等" data-target="difficulty">⚖️ 适中</button>
+                    <button type="button" class="option-btn" data-value="困难" data-target="difficulty">🔥 挑战自我</button>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">
+                    <span class="q-num">4</span>
+                    你喜欢单人还是多人游戏？
+                </div>
+                <div class="options-grid">
+                    <input type="hidden" name="multiplayer" id="multiplayer-input" value="">
+                    <button type="button" class="option-btn" data-value="no" data-target="multiplayer">🧍 只想一个人玩</button>
+                    <button type="button" class="option-btn" data-value="yes" data-target="multiplayer">👥 喜欢和朋友一起</button>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">
+                    <span class="q-num">5</span>
+                    对哪些题材特别感兴趣？（可多选，可选）
+                </div>
+                <div class="tag-grid" id="tags-container">
+                    {% for tag in popular_tags %}
+                    <button type="button" class="tag-btn" data-tag="{{ tag }}" data-name="tags">{{ tag }}</button>
+                    {% endfor %}
+                </div>
+                <p class="optional-note">💡 选择越多，推荐越精准</p>
+            </div>
+
+            <button type="submit">✨ 生成我的专属推荐</button>
+        </form>
+    </div>
+
+    <script>
+        const optionBtns = document.querySelectorAll('.option-btn');
+        optionBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const target = this.dataset.target;
+                const value = this.dataset.value;
+                const input = document.getElementById(target + '-input');
+                const siblings = document.querySelectorAll(`[data-target="${target}"]`);
+                
+                siblings.forEach(s => s.classList.remove('selected'));
+                this.classList.add('selected');
+                input.value = value;
+            });
+        });
+
+        const tagBtns = document.querySelectorAll('.tag-btn');
+        const selectedTags = new Set();
+        
+        tagBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tag = this.dataset.tag;
+                
+                if (this.classList.contains('selected')) {
+                    this.classList.remove('selected');
+                    selectedTags.delete(tag);
+                } else {
+                    this.classList.add('selected');
+                    selectedTags.add(tag);
+                }
+                
+                updateTagsInput();
+            });
+        });
+
+        function updateTagsInput() {
+            const container = document.getElementById('tags-container');
+            const existingInputs = container.querySelectorAll('input[type="hidden"][name="tags"]');
+            existingInputs.forEach(input => input.remove());
+            
+            selectedTags.forEach(tag => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'tags';
+                input.value = tag;
+                container.appendChild(input);
+            });
+        }
+    </script>
+</body>
+</html>
