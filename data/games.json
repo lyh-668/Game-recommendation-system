@@ -9,9 +9,11 @@
     "duration": "长",
     "rating": 9.2,
     "price": 48,
+    "price_range": "mid",
     "release_year": 2016,
     "chinese_support": true,
-    "tags": ["农场", "种田", "恋爱", "像素风", "开放世界", "治愈"]
+    "languages": ["简体中文", "繁体中文", "英文", "日文", "韩文"],
+    "tags": ["农场", "种田", "恋爱", "像素风", "开放世界", "治愈", "模拟经营", "像素", "独立游戏", "放松"]
   },
   {
     "id": 2,
@@ -23,9 +25,11 @@
     "duration": "中",
     "rating": 9.1,
     "price": 80,
+    "price_range": "mid",
     "release_year": 2018,
     "chinese_support": true,
-    "tags": ["神话", "地下城", "快节奏", "剧情", "Roguelite"]
+    "languages": ["简体中文", "英文", "日文"],
+    "tags": ["神话", "地下城", "快节奏", "剧情", "Roguelite", "希腊神话", "动作", "独立", "叙事驱动"]
   },
   {
     "id": 3,
@@ -37,13 +41,15 @@
     "duration": "短",
     "rating": 8.6,
     "price": 90,
+    "price_range": "mid",
     "release_year": 2018,
     "chinese_support": false,
-    "tags": ["合作", "分手厨房", "聚会", "友尽", "搞笑"]
+    "languages": ["英文", "日文"],
+    "tags": ["合作", "分手厨房", "聚会", "友尽", "搞笑", "多人", "本地合作", "混乱", "家庭友好"]
   },
   {
     "id": 4,
-    "name": "Sekiro",
+    "name": "Sekiro: Shadows Die Twice",
     "genres": ["动作", "冒险"],
     "platforms": ["PC", "PS5", "Xbox"],
     "difficulty": "困难",
@@ -51,9 +57,11 @@
     "duration": "中",
     "rating": 9.0,
     "price": 178,
+    "price_range": "high",
     "release_year": 2019,
     "chinese_support": true,
-    "tags": ["武士", "日本战国", "魂系", "硬核", "潜行", "Boss战"]
+    "languages": ["简体中文", "繁体中文", "英文", "日文"],
+    "tags": ["武士", "日本战国", "魂系", "硬核", "潜行", "Boss战", "FromSoftware", "忍者", "剑术", "战国"]
   },
   {
     "id": 5,
@@ -65,9 +73,11 @@
     "duration": "长",
     "rating": 9.4,
     "price": 89,
+    "price_range": "mid",
     "release_year": 2011,
     "chinese_support": true,
-    "tags": ["建造", "探索", "生存", "创造", "模组", "像素风"]
+    "languages": ["简体中文", "繁体中文", "英文", "日文", "韩文", "法文", "德文", "西班牙文"],
+    "tags": ["建造", "探索", "生存", "创造", "模组", "像素风", "沙盒", "多人", "创意", "无限可能"]
   },
   {
     "id": 6,
@@ -79,9 +89,11 @@
     "duration": "短",
     "rating": 8.9,
     "price": 68,
+    "price_range": "mid",
     "release_year": 2018,
     "chinese_support": true,
-    "tags": ["登山", "平台跳跃", "像素风", "故事", "挑战", "心理"]
+    "languages": ["简体中文", "英文", "日文"],
+    "tags": ["登山", "平台跳跃", "像素风", "故事", "挑战", "心理", "独立", "精准", "女性主角", "LGBTQ+"]
   },
   {
     "id": 7,
@@ -93,13 +105,15 @@
     "duration": "短",
     "rating": 9.3,
     "price": 42,
+    "price_range": "low",
     "release_year": 2011,
     "chinese_support": false,
-    "tags": ["传送门", "科幻", "谜题", "剧情", "合作", "幽默"]
+    "languages": ["英文", "法文", "德文", "西班牙文"],
+    "tags": ["传送门", "科幻", "谜题", "剧情", "合作", "幽默", "Valve", "第一人称", "物理", "经典"]
   },
   {
     "id": 8,
-    "name": "Civilization VI",
+    "name": "Sid Meier's Civilization VI",
     "genres": ["策略", "回合制"],
     "platforms": ["PC", "Switch", "Mobile"],
     "difficulty": "中等",
@@ -107,9 +121,11 @@
     "duration": "长",
     "rating": 8.8,
     "price": 198,
+    "price_range": "high",
     "release_year": 2016,
     "chinese_support": true,
-    "tags": ["文明", "4X", "回合制", "历史", "战争", "外交"]
+    "languages": ["简体中文", "英文", "日文", "韩文", "法文", "德文", "俄文"],
+    "tags": ["文明", "4X", "回合制", "历史", "战争", "外交", "策略", "建造", "科技树", "再来一回合"]
   },
   {
     "id": 9,
@@ -121,9 +137,11 @@
     "duration": "长",
     "rating": 9.0,
     "price": 48,
+    "price_range": "mid",
     "release_year": 2017,
     "chinese_support": true,
-    "tags": ["昆虫", "Metroidvania", "手绘", "探索", "Boss战", "黑暗"]
+    "languages": ["简体中文", "英文", "日文"],
+    "tags": ["昆虫", "Metroidvania", "手绘", "探索", "Boss战", "黑暗", "独立", "2D", "美丽", "氛围"]
   },
   {
     "id": 10,
@@ -135,9 +153,11 @@
     "duration": "中",
     "rating": 8.9,
     "price": 80,
+    "price_range": "mid",
     "release_year": 2017,
     "chinese_support": true,
-    "tags": ["像素风", "快节奏", "魂系", "Roguelite", "动作"]
+    "languages": ["简体中文", "英文", "日文"],
+    "tags": ["像素风", "快节奏", "魂系", "Roguelite", "动作", "2D", "精准", "武器", "永久死亡", "流畅"]
   },
   {
     "id": 11,
@@ -149,9 +169,11 @@
     "duration": "长",
     "rating": 9.2,
     "price": 36,
+    "price_range": "low",
     "release_year": 2011,
     "chinese_support": true,
-    "tags": ["建造", "探索", "像素风", "Boss战", "模组"]
+    "languages": ["简体中文", "英文", "日文", "韩文"],
+    "tags": ["建造", "探索", "像素风", "Boss战", "模组", "沙盒", "2D", "合成", "挖矿", "战斗"]
   },
   {
     "id": 12,
@@ -163,9 +185,11 @@
     "duration": "中",
     "rating": 8.8,
     "price": 68,
+    "price_range": "mid",
     "release_year": 2017,
     "chinese_support": false,
-    "tags": ["复古动画", "Boss战", "手绘", "双人", "硬核"]
+    "languages": ["英文"],
+    "tags": ["复古动画", "Boss战", "手绘", "双人", "硬核", "1930年代", "动画", "艺术", "挑战", "独立"]
   },
   {
     "id": 13,
@@ -177,9 +201,11 @@
     "duration": "长",
     "rating": 9.1,
     "price": 116,
+    "price_range": "mid",
     "release_year": 2019,
     "chinese_support": true,
-    "tags": ["剧情", "文字", "侦探", "哲学", "对话"]
+    "languages": ["简体中文", "英文", "法文", "德文"],
+    "tags": ["剧情", "文字", "侦探", "哲学", "对话", "选择取向", "等轴测", "黑色幽默", "政治", "深刻"]
   },
   {
     "id": 14,
@@ -191,9 +217,11 @@
     "duration": "短",
     "rating": 9.0,
     "price": 50,
+    "price_range": "low",
     "release_year": 2018,
     "chinese_support": true,
-    "tags": ["机甲", "回合制", "Roguelite", "策略", "像素风"]
+    "languages": ["简体中文", "英文"],
+    "tags": ["机甲", "回合制", "Roguelite", "策略", "像素风", "时间旅行", "Subset", "网格", "战术", "小规模"]
   },
   {
     "id": 15,
@@ -205,8 +233,170 @@
     "duration": "中",
     "rating": 9.0,
     "price": 80,
+    "price_range": "mid",
     "release_year": 2017,
     "chinese_support": true,
-    "tags": ["卡牌", "Roguelite", "策略", "DBG", "爬塔"]
+    "languages": ["简体中文", "英文", "日文"],
+    "tags": ["卡牌", "Roguelite", "策略", "DBG", "爬塔", "牌组构筑", "单人", "回合制", "流派", "永动机"]
+  },
+  {
+    "id": 16,
+    "name": "Hades II",
+    "genres": ["动作", "Roguelike"],
+    "platforms": ["PC"],
+    "difficulty": "中等",
+    "multiplayer": false,
+    "duration": "中",
+    "rating": 8.7,
+    "price": 108,
+    "price_range": "mid",
+    "release_year": 2024,
+    "chinese_support": true,
+    "languages": ["简体中文", "英文", "日文"],
+    "tags": ["神话", "地下城", "快节奏", "剧情", "Roguelite", "希腊神话", "动作", "女巫", "魔法", "抢先体验"]
+  },
+  {
+    "id": 17,
+    "name": "Baldur's Gate 3",
+    "genres": ["RPG", "策略"],
+    "platforms": ["PC", "PS5"],
+    "difficulty": "中等",
+    "multiplayer": true,
+    "duration": "长",
+    "rating": 9.6,
+    "price": 298,
+    "price_range": "high",
+    "release_year": 2023,
+    "chinese_support": true,
+    "languages": ["简体中文", "繁体中文", "英文", "日文", "法文", "德文"],
+    "tags": ["D&D", "龙与地下城", "剧情", "选择取向", "回合制", "幻想", "多人", "Larian", "深度", "2023年度游戏"]
+  },
+  {
+    "id": 18,
+    "name": "Elden Ring",
+    "genres": ["动作", "RPG", "开放世界"],
+    "platforms": ["PC", "PS5", "Xbox"],
+    "difficulty": "困难",
+    "multiplayer": true,
+    "duration": "长",
+    "rating": 9.5,
+    "price": 298,
+    "price_range": "high",
+    "release_year": 2022,
+    "chinese_support": true,
+    "languages": ["简体中文", "繁体中文", "英文", "日文", "韩文"],
+    "tags": ["魂系", "开放世界", "FromSoftware", "硬核", "Boss战", "探索", "乔治·R·R·马丁", "幻想", "2022年度游戏", "骑马"]
+  },
+  {
+    "id": 19,
+    "name": "Vampire Survivors",
+    "genres": ["动作", "生存", "Roguelike"],
+    "platforms": ["PC", "Switch", "Mobile", "Xbox"],
+    "difficulty": "简单",
+    "multiplayer": false,
+    "duration": "短",
+    "rating": 8.5,
+    "price": 25,
+    "price_range": "low",
+    "release_year": 2022,
+    "chinese_support": true,
+    "languages": ["简体中文", "英文"],
+    "tags": ["吸血鬼", "生存", "Roguelite", "割草", "像素", "独立", "极简", "解压", "多巴胺", "便宜"]
+  },
+  {
+    "id": 20,
+    "name": "Cult of the Lamb",
+    "genres": ["动作", "模拟", "Roguelike"],
+    "platforms": ["PC", "Switch", "PS5", "Xbox"],
+    "difficulty": "中等",
+    "multiplayer": false,
+    "duration": "中",
+    "rating": 8.4,
+    "price": 118,
+    "price_range": "mid",
+    "release_year": 2022,
+    "chinese_support": true,
+    "languages": ["简体中文", "英文", "日文"],
+    "tags": ["邪教", "模拟经营", "Roguelite", "动作", "可爱", "黑暗", "建造", "动物", "献祭", "独特风格"]
+  },
+  {
+    "id": 21,
+    "name": "Signalis",
+    "genres": ["生存恐怖", "动作", "解谜"],
+    "platforms": ["PC", "Switch", "PS5", "Xbox"],
+    "difficulty": "中等",
+    "multiplayer": false,
+    "duration": "中",
+    "rating": 8.6,
+    "price": 70,
+    "price_range": "mid",
+    "release_year": 2022,
+    "chinese_support": true,
+    "languages": ["简体中文", "英文", "日文", "德文"],
+    "tags": ["生存恐怖", "科幻", "像素", "赛博朋克", "氛围", "恐怖", "剧情", "机器人", "神秘", "心理恐怖"]
+  },
+  {
+    "id": 22,
+    "name": "Dave the Diver",
+    "genres": ["动作", "模拟", "冒险"],
+    "platforms": ["PC", "Switch"],
+    "difficulty": "简单",
+    "multiplayer": false,
+    "duration": "中",
+    "rating": 8.9,
+    "price": 80,
+    "price_range": "mid",
+    "release_year": 2023,
+    "chinese_support": true,
+    "languages": ["简体中文", "英文", "日文", "韩文"],
+    "tags": ["潜水", "寿司", "模拟经营", "探索", "像素", "海洋", "休闲", "可爱", "收集", "日夜循环"]
+  },
+  {
+    "id": 23,
+    "name": " Lies of P",
+    "genres": ["动作", "魂系", "RPG"],
+    "platforms": ["PC", "PS5", "Xbox"],
+    "difficulty": "困难",
+    "multiplayer": false,
+    "duration": "中",
+    "rating": 8.3,
+    "price": 298,
+    "price_range": "high",
+    "release_year": 2023,
+    "chinese_support": true,
+    "languages": ["简体中文", "英文", "日文", "韩文"],
+    "tags": ["匹诺曹", "魂系", "动作", "黑暗幻想", "谎言", "武器", "木偶", "维多利亚", "韩国制作", "类魂"]
+  },
+  {
+    "id": 24,
+    "name": "Cocoon",
+    "genres": ["解谜", "冒险"],
+    "platforms": ["PC", "Switch", "PS5", "Xbox"],
+    "difficulty": "中等",
+    "multiplayer": false,
+    "duration": "短",
+    "rating": 8.8,
+    "price": 90,
+    "price_range": "mid",
+    "release_year": 2023,
+    "chinese_support": true,
+    "languages": ["简体中文", "英文", "日文"],
+    "tags": ["解谜", "世界", "昆虫", "独立", "精美", "创新", "无暴力", "氛围", "几何", "Limbo团队"]
+  },
+  {
+    "id": 25,
+    "name": "Balatro",
+    "genres": ["卡牌", "策略", "Roguelike"],
+    "platforms": ["PC", "Switch", "PS5", "Xbox", "Mobile"],
+    "difficulty": "简单",
+    "multiplayer": false,
+    "duration": "短",
+    "rating": 9.0,
+    "price": 52,
+    "price_range": "low",
+    "release_year": 2024,
+    "chinese_support": true,
+    "languages": ["简体中文", "英文"],
+    "tags": ["扑克", "Roguelite", "卡牌", "小丑", "上瘾", "独立", "极简", "策略", "牌组", "2024黑马"]
   }
 ]
