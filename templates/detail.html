@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ game.name }} - 游戏详情</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 24px;
+        }
+        .container {
+            max-width: 880px;
+            margin: 0 auto;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #667eea;
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .game-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 32px;
+        }
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+        .game-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin: 0;
+        }
+        .game-rating {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        .game-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .meta-chip {
+            background: #f0f2f5;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #555;
+        }
+        .meta-chip.primary {
+            background: linear-gradient(135deg, #e8ecff 0%, #f0e8ff 100%);
+            color: #667eea;
+            font-weight: 500;
+        }
+        .game-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .info-item {
+            padding: 16px;
+            background: #fafbfc;
+            border-radius: 12px;
+        }
+        .info-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .info-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+        .tags-section {
+            margin-top: 24px;
+        }
+        .tags-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        .tags-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .tag {
+            background: linear-gradient(135deg, #f0f4ff 0%, #f4f0ff 100%);
+            color: #5a6bc7;
+            padding: 6px 14px;
+            border-radius: 16px;
+            font-size: 13px;
+            border: 1px solid #e0e7ff;
+        }
+        .action-section {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #f0f2f5;
+        }
+        .action-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        .action-btn {
+            flex: 1;
+            padding: 14px 24px;
+            border: 2px solid #e4e7eb;
+            border-radius: 12px;
+            background: #fff;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #333;
+        }
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .action-btn.like:hover,
+        .action-btn.like.selected {
+            border-color: #10b981;
+            background: #ecfdf5;
+            color: #059669;
+        }
+        .action-btn.dislike:hover,
+        .action-btn.dislike.selected {
+            border-color: #ef4444;
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        .action-btn.selected {
+            cursor: default;
+        }
+        .similar-section {
+            background: #fff;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        .similar-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .similar-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 20px;
+        }
+        .similar-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin: 0;
+        }
+        .similar-desc {
+            font-size: 13px;
+            color: #999;
+            margin-left: auto;
+        }
+        .similar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 16px;
+        }
+        .similar-card {
+            border: 1px solid #e4e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            color: inherit;
+        }
+        .similar-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+        .similar-name {
+            font-weight: 600;
+            font-size: 16px;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+        .similar-match {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .similar-match-bar {
+            flex: 1;
+            height: 6px;
+            background: #f0f2f5;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .similar-match-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px;
+        }
+        .similar-match-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: #667eea;
+            white-space: nowrap;
+        }
+        .similar-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .similar-tag {
+            font-size: 11px;
+            background: #f0f2f5;
+            color: #666;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+        .empty-similar {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .feedback-note {
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #e4e7eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ url_for('index') }}" class="back-link">
+            <span>←</span>
+            返回推荐列表
+        </a>
+
+        <div class="game-card">
+            <div class="game-header">
+                <h1 class="game-title">{{ game.name }}</h1>
+                <div class="game-rating">{{ game.rating }}/10</div>
+            </div>
+
+            <div class="game-meta">
+                {% for genre in game.genres %}
+                <span class="meta-chip primary">{{ genre }}</span>
+                {% endfor %}
+                <span class="meta-chip">{{ game.release_year }}年</span>
+            </div>
+
+            <div class="game-info-grid">
+                <div class="info-item">
+                    <div class="info-label">平台</div>
+                    <div class="info-value">{{ game.platforms | join(" / ") }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">难度</div>
+                    <div class="info-value">{{ game.difficulty }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">游玩时长</div>
+                    <div class="info-value">{{ game.duration }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">多人模式</div>
+                    <div class="info-value">{{ "支持" if game.multiplayer else "仅单人" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">中文支持</div>
+                    <div class="info-value">{{ "有" if game.chinese_support else "无" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">价格</div>
+                    <div class="info-value">¥{{ game.price }}</div>
+                </div>
+            </div>
+
+            <div class="tags-section">
+                <div class="tags-label">🏷️ 游戏标签</div>
+                <div class="tags-list">
+                    {% for tag in game.tags %}
+                    <span class="tag">{{ tag }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="action-section">
+                <div class="action-label">告诉我们你的喜好，让推荐更精准：</div>
+                <div class="action-buttons">
+                    {% if is_liked %}
+                    <span class="action-btn like selected">
+                        <span>👍</span>
+                        已标记喜欢
+                    </span>
+                    {% elif is_disliked %}
+                    <span class="action-btn dislike selected">
+                        <span>👎</span>
+                        已标记不喜欢
+                    </span>
+                    {% else %}
+                    <a href="{{ url_for('handle_feedback', game_id=game.id, feedback_type='like', redirect=request.url) }}" class="action-btn like">
+                        <span>👍</span>
+                        我喜欢
+                    </a>
+                    <a href="{{ url_for('handle_feedback', game_id=game.id, feedback_type='dislike', redirect=request.url) }}" class="action-btn dislike">
+                        <span>👎</span>
+                        我不喜欢
+                    </a>
+                    {% endif %}
+                </div>
+                {% if is_liked or is_disliked %}
+                <p class="feedback-note">
+                    你的反馈已记录，下次刷新推荐结果会更贴合你的喜好。
+                    <a href="{{ url_for('index') }}">查看新推荐 →</a>
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="similar-section">
+            <div class="similar-header">
+                <div class="similar-icon">🎮</div>
+                <h2 class="similar-title">看过这个还可以玩什么</h2>
+                <span class="similar-desc">基于标签重叠和平台相似度推荐</span>
+            </div>
+
+            {% if similar_games %}
+            <div class="similar-grid">
+                {% for sg in similar_games %}
+                <a href="{{ url_for('game_detail', game_id=sg.id) }}" class="similar-card">
+                    <div class="similar-name">{{ sg.name }}</div>
+                    <div class="similar-match">
+                        <div class="similar-match-bar">
+                            <div class="similar-match-fill" style="width: {{ sg.similarity }}%;"></div>
+                        </div>
+                        <span class="similar-match-text">{{ sg.similarity }}% 匹配</span>
+                    </div>
+                    <div class="similar-tags">
+                        {% for tag in sg.tags[:3] %}
+                        <span class="similar-tag">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-similar">
+                暂无相似游戏推荐
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

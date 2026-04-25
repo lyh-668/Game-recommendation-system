@@ -3,149 +3,417 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>小游戏推荐系统</title>
+    <title>个性化游戏推荐</title>
     <style>
+        * {
+            box-sizing: border-box;
+        }
         body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f8;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f7fa;
             margin: 0;
             padding: 24px;
         }
         .container {
             max-width: 880px;
             margin: 0 auto;
-            background: #fff;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
         }
-        h1 {
-            margin-top: 0;
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
         }
-        form {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(240px, 1fr));
-            gap: 12px;
-            margin-bottom: 18px;
+        .header h1 {
+            color: #1a1a2e;
+            margin-bottom: 8px;
+            font-size: 28px;
         }
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 6px;
-        }
-        select, button {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ccd1d7;
-            border-radius: 6px;
+        .header p {
+            color: #666;
+            margin: 0;
             font-size: 14px;
         }
-        button {
-            background: #2f6fed;
-            color: #fff;
-            border: none;
-            cursor: pointer;
-            font-weight: bold;
+        .actions-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-bottom: 20px;
         }
-        button:hover {
-            background: #2257ba;
-        }
-        .full {
-            grid-column: 1 / -1;
-        }
-        .card {
-            border: 1px solid #e4e7eb;
+        .btn-refresh, .btn-reset {
+            padding: 10px 20px;
             border-radius: 8px;
-            padding: 12px;
-            margin-bottom: 10px;
+            font-size: 13px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
         }
-        .score {
-            color: #2f6fed;
-            font-weight: bold;
-        }
-        .hint {
+        .btn-refresh {
+            background: #fff;
+            border: 1px solid #e4e7eb;
             color: #666;
+        }
+        .btn-refresh:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+        .btn-reset {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+        }
+        .btn-reset:hover {
+            background: #fee2e2;
+        }
+        .tips {
+            background: linear-gradient(135deg, #e8ecff 0%, #f0e8ff 100%);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            border-left: 4px solid #667eea;
+        }
+        .tips p {
+            margin: 0;
+            color: #5a6bc7;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .results-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+        .results-count {
+            color: #999;
+            font-size: 13px;
+        }
+        .game-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .game-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        .game-card:hover {
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.12);
+            transform: translateY(-2px);
+            border-color: #e8ecff;
+        }
+        .game-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        .game-name-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .game-rank {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .game-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin: 0;
+        }
+        .game-score-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        .score-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        .score-label {
+            font-size: 11px;
+            color: #999;
+        }
+        .game-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .meta-chip {
+            background: #f0f2f5;
+            padding: 5px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            color: #666;
+        }
+        .meta-chip.genre {
+            background: linear-gradient(135deg, #e8ecff 0%, #f0e8ff 100%);
+            color: #667eea;
+            font-weight: 500;
+        }
+        .meta-chip.platform {
+            background: #ecfdf5;
+            color: #059669;
+        }
+        .game-info-line {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        .game-reasons {
+            background: #fafbfc;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+        }
+        .reasons-title {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+        .reasons-list {
+            font-size: 13px;
+            color: #666;
+        }
+        .game-actions {
+            display: flex;
+            gap: 10px;
+            padding-top: 16px;
+            border-top: 1px solid #f0f2f5;
+        }
+        .action-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        .action-btn.detail {
+            background: #f8f9fa;
+            border-color: #e4e7eb;
+            color: #666;
+        }
+        .action-btn.detail:hover {
+            border-color: #667eea;
+            color: #667eea;
+            background: #f0f4ff;
+        }
+        .action-btn.like {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #059669;
+        }
+        .action-btn.like:hover {
+            background: #d1fae5;
+        }
+        .action-btn.dislike {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+        .action-btn.dislike:hover {
+            background: #fee2e2;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: #fff;
+            border-radius: 14px;
+        }
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        .empty-text {
+            color: #999;
+            font-size: 14px;
+        }
+        .feedback-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a2e;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .feedback-toast.show {
+            opacity: 1;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>小体量游戏推荐系统</h1>
-        <p class="hint">不使用数据库，数据来自本地 JSON 文件。</p>
+        <div class="header">
+            <h1>🎮 你的专属游戏推荐</h1>
+            <p>根据你的兴趣偏好和实时反馈，为你精选最适合的游戏</p>
+        </div>
 
-        <form method="post">
-            <div>
-                <label for="genre">偏好类型</label>
-                <select name="genre" id="genre">
-                    <option value="">不限</option>
-                    <option value="动作">动作</option>
-                    <option value="休闲">休闲</option>
-                    <option value="策略">策略</option>
-                    <option value="解谜">解谜</option>
-                    <option value="RPG">RPG</option>
-                    <option value="模拟">模拟</option>
-                </select>
-            </div>
+        <div class="actions-bar">
+            <a href="{{ url_for('index') }}" class="btn-refresh">
+                <span>🔄</span>
+                刷新推荐
+            </a>
+            <a href="{{ url_for('reset_profile') }}" class="btn-reset">
+                <span>🔁</span>
+                重新选择偏好
+            </a>
+        </div>
 
-            <div>
-                <label for="platform">游戏平台</label>
-                <select name="platform" id="platform">
-                    <option value="">不限</option>
-                    <option value="PC">PC</option>
-                    <option value="Switch">Switch</option>
-                    <option value="PS5">PS5</option>
-                    <option value="Xbox">Xbox</option>
-                    <option value="Mobile">Mobile</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="difficulty">难度偏好</label>
-                <select name="difficulty" id="difficulty">
-                    <option value="">不限</option>
-                    <option value="简单">简单</option>
-                    <option value="中等">中等</option>
-                    <option value="困难">困难</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="duration">游玩时长</label>
-                <select name="duration" id="duration">
-                    <option value="">不限</option>
-                    <option value="短">短</option>
-                    <option value="中">中</option>
-                    <option value="长">长</option>
-                </select>
-            </div>
-
-            <div class="full">
-                <label for="multiplayer">多人需求</label>
-                <select name="multiplayer" id="multiplayer">
-                    <option value="">不限</option>
-                    <option value="yes">想要多人</option>
-                    <option value="no">只要单人</option>
-                </select>
-            </div>
-
-            <div class="full">
-                <button type="submit">生成推荐</button>
-            </div>
-        </form>
+        {% if has_feedback %}
+        <div class="tips">
+            <p>💡 <strong>推荐已优化！</strong>你之前的喜欢/不喜欢反馈已被考虑，推荐结果会越来越贴合你的口味。多反馈几次，让系统更懂你！</p>
+        </div>
+        {% else %}
+        <div class="tips">
+            <p>💡 <strong>点击喜欢/不喜欢</strong>可以快速优化推荐结果！你的反馈越准确，推荐越精准。</p>
+        </div>
+        {% endif %}
 
         {% if recommendations %}
-            <h2>推荐结果（Top 5）</h2>
+        <div class="results-header">
+            <div class="results-title">为你推荐 Top {{ recommendations | length }}</div>
+            <div class="results-count">点击游戏名称或「查看详情」了解更多</div>
+        </div>
+
+        <div class="game-list">
             {% for game in recommendations %}
-                <div class="card">
-                    <h3>{{ game.name }}</h3>
-                    <p>综合评分：<span class="score">{{ game.score }}</span> | 用户口碑：{{ game.rating }}</p>
-                    <p>类型：{{ game.genres | join(" / ") }}</p>
-                    <p>平台：{{ game.platforms | join(" / ") }}</p>
-                    <p>难度：{{ game.difficulty }} | 时长：{{ game.duration }} | 多人：{{ "是" if game.multiplayer else "否" }}</p>
-                    <p>推荐原因：{{ game.reasons | join("，") if game.reasons else "无明显偏好匹配，按口碑推荐" }}</p>
+            <div class="game-card">
+                <div class="game-card-header">
+                    <div class="game-name-section">
+                        <div class="game-rank">{{ loop.index }}</div>
+                        <div>
+                            <h3 class="game-name">
+                                <a href="{{ url_for('game_detail', game_id=game.id) }}" style="color: inherit; text-decoration: none;">
+                                    {{ game.name }}
+                                </a>
+                            </h3>
+                        </div>
+                    </div>
+                    <div class="game-score-badge">
+                        <div class="score-value">{{ game.score }}</div>
+                        <div class="score-label">推荐分</div>
+                    </div>
                 </div>
+
+                <div class="game-meta">
+                    {% for genre in game.genres %}
+                    <span class="meta-chip genre">{{ genre }}</span>
+                    {% endfor %}
+                    {% for platform in game.platforms[:2] %}
+                    <span class="meta-chip platform">{{ platform }}</span>
+                    {% endfor %}
+                    <span class="meta-chip">难度: {{ game.difficulty }}</span>
+                    <span class="meta-chip">{% if game.multiplayer %}支持多人{% else %}单人{% endif %}</span>
+                </div>
+
+                <div class="game-info-line">
+                    <strong>口碑评分：</strong>{{ game.rating }}/10 |
+                    <strong>价格：</strong>¥{{ game.price }} |
+                    <strong>平台：</strong>{{ game.platforms | join(" / ") }}
+                </div>
+
+                {% if game.reasons %}
+                <div class="game-reasons">
+                    <div class="reasons-title">为什么推荐给你？</div>
+                    <div class="reasons-list">
+                        {{ game.reasons | join(" · ") }}
+                    </div>
+                </div>
+                {% else %}
+                <div class="game-reasons">
+                    <div class="reasons-list">按口碑评分推荐</div>
+                </div>
+                {% endif %}
+
+                <div class="game-actions">
+                    <a href="{{ url_for('game_detail', game_id=game.id) }}" class="action-btn detail">
+                        <span>📖</span>
+                        查看详情
+                    </a>
+                    <a href="{{ url_for('handle_feedback', game_id=game.id, feedback_type='like') }}" class="action-btn like">
+                        <span>👍</span>
+                        喜欢
+                    </a>
+                    <a href="{{ url_for('handle_feedback', game_id=game.id, feedback_type='dislike') }}" class="action-btn dislike">
+                        <span>👎</span>
+                        不喜欢
+                    </a>
+                </div>
+            </div>
             {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🎲</div>
+            <div class="empty-text">暂无推荐结果，请先完成兴趣问卷</div>
+        </div>
         {% endif %}
     </div>
+
+    <div class="feedback-toast" id="toast">
+        感谢反馈！推荐已更新
+    </div>
+
+    <script>
+        const toast = document.getElementById('toast');
+        
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        const actionBtns = document.querySelectorAll('.action-btn.like, .action-btn.dislike');
+        actionBtns.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const href = this.href;
+                const isLike = this.classList.contains('like');
+                
+                showToast(isLike ? '👍 已标记喜欢，推荐正在优化...' : '👎 已标记不喜欢，为你调整推荐...');
+                
+                setTimeout(() => {
+                    window.location.href = href;
+                }, 800);
+            });
+        });
+    </script>
 </body>
 </html>
