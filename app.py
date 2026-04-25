@@ -8,11 +8,20 @@ from typing import Any
 
 from flask import Flask, render_template, request, redirect, url_for, session
 
+from config import (
+    Config,
+    get_config,
+    load_preset,
+    PRESET_CONFIGS,
+)
+
 BASE_DIR = Path(__file__).resolve().parent
-DATA_FILE = BASE_DIR / "data" / "games.json"
+
+config = get_config()
+DATA_FILE = BASE_DIR / config.data_file
 
 app = Flask(__name__)
-app.secret_key = "game_recommendation_secret_key_2024"
+app.secret_key = config.app_secret_key
 
 
 def load_games() -> list[dict[str, Any]]:
@@ -29,6 +38,7 @@ def get_game_by_id(game_id: int) -> dict[str, Any] | None:
 
 
 def init_user_profile() -> dict[str, Any]:
+    cfg = get_config()
     return {
         "profile_initialized": False,
         "preferences": {
@@ -44,6 +54,8 @@ def init_user_profile() -> dict[str, Any]:
             "disliked": [],
         },
         "view_history": [],
+        "created_at": None,
+        "updated_at": None,
     }
 
 
@@ -61,21 +73,29 @@ def save_user_profile(profile: dict[str, Any]) -> None:
     session["profile"] = profile
 
 
+def apply_weight_cap(weight: float, cfg: Config) -> float:
+    return max(
+        cfg.threshold.negative_weight_cap,
+        min(cfg.threshold.positive_weight_cap, weight)
+    )
+
+
 def update_profile_from_questionnaire(answers: dict[str, str]) -> None:
+    cfg = get_config()
     profile = get_user_profile()
     pref = profile["preferences"]
     
     genre = answers.get("genre", "")
     if genre:
-        pref["genres"][genre] = 2.0
+        pref["genres"][genre] = cfg.feedback.questionnaire_init
     
     platform = answers.get("platform", "")
     if platform:
-        pref["platforms"][platform] = 2.0
+        pref["platforms"][platform] = cfg.feedback.questionnaire_init
     
     difficulty = answers.get("difficulty", "")
     if difficulty:
-        pref["difficulty"][difficulty] = 2.0
+        pref["difficulty"][difficulty] = cfg.feedback.questionnaire_init
     
     multiplayer = answers.get("multiplayer", "")
     if multiplayer == "yes":
@@ -85,17 +105,18 @@ def update_profile_from_questionnaire(answers: dict[str, str]) -> None:
     
     duration = answers.get("duration", "")
     if duration:
-        pref["duration"][duration] = 2.0
+        pref["duration"][duration] = cfg.feedback.questionnaire_init
     
     tag_answers = answers.getlist("tags") if hasattr(answers, "getlist") else []
     for tag in tag_answers:
-        pref["tags"][tag] = 1.5
+        pref["tags"][tag] = cfg.feedback.tag_questionnaire
     
     profile["profile_initialized"] = True
     save_user_profile(profile)
 
 
 def apply_feedback(game_id: int, feedback_type: str) -> None:
+    cfg = get_config()
     profile = get_user_profile()
     game = get_game_by_id(game_id)
     
@@ -110,22 +131,32 @@ def apply_feedback(game_id: int, feedback_type: str) -> None:
     
     feedback_list.append(game_id)
     
-    weight = 1.0 if feedback_type == "liked" else -1.0
+    base_weight = 1.0 if feedback_type == "liked" else -1.0
     
     for genre in game["genres"]:
-        pref["genres"][genre] = pref["genres"].get(genre, 0.0) + weight * 0.8
+        current = pref["genres"].get(genre, 0.0)
+        new_val = current + base_weight * cfg.feedback.genre
+        pref["genres"][genre] = apply_weight_cap(new_val, cfg)
     
     for platform in game["platforms"]:
-        pref["platforms"][platform] = pref["platforms"].get(platform, 0.0) + weight * 0.5
+        current = pref["platforms"].get(platform, 0.0)
+        new_val = current + base_weight * cfg.feedback.platform
+        pref["platforms"][platform] = apply_weight_cap(new_val, cfg)
     
     for tag in game["tags"]:
-        pref["tags"][tag] = pref["tags"].get(tag, 0.0) + weight * 1.0
+        current = pref["tags"].get(tag, 0.0)
+        new_val = current + base_weight * cfg.feedback.tag
+        pref["tags"][tag] = apply_weight_cap(new_val, cfg)
     
     diff = game["difficulty"]
-    pref["difficulty"][diff] = pref["difficulty"].get(diff, 0.0) + weight * 0.6
+    current_diff = pref["difficulty"].get(diff, 0.0)
+    new_diff = current_diff + base_weight * cfg.feedback.difficulty
+    pref["difficulty"][diff] = apply_weight_cap(new_diff, cfg)
     
     dur = game["duration"]
-    pref["duration"][dur] = pref["duration"].get(dur, 0.0) + weight * 0.4
+    current_dur = pref["duration"].get(dur, 0.0)
+    new_dur = current_dur + base_weight * cfg.feedback.duration
+    pref["duration"][dur] = apply_weight_cap(new_dur, cfg)
     
     if game["multiplayer"]:
         if pref["multiplayer"] is None:
@@ -137,69 +168,77 @@ def apply_feedback(game_id: int, feedback_type: str) -> None:
 
 
 def record_view(game_id: int) -> None:
+    cfg = get_config()
     profile = get_user_profile()
     if game_id not in profile["view_history"]:
         profile["view_history"].append(game_id)
-        if len(profile["view_history"]) > 20:
-            profile["view_history"] = profile["view_history"][-20:]
+        max_hist = cfg.decay.max_history
+        if len(profile["view_history"]) > max_hist:
+            profile["view_history"] = profile["view_history"][-max_hist:]
         save_user_profile(profile)
 
 
 def score_game_with_profile(game: dict[str, Any], profile: dict[str, Any]) -> tuple[float, list[str]]:
+    cfg = get_config()
     score = 0.0
     reasons: list[str] = []
     pref = profile["preferences"]
     
     for genre, weight in pref["genres"].items():
         if genre in game["genres"] and weight > 0:
-            contrib = weight * 3.0
+            contrib = weight * cfg.scoring.genre
             score += contrib
             if contrib >= 2.0:
                 reasons.append(f"喜欢{genre}类型")
     
     for platform, weight in pref["platforms"].items():
         if platform in game["platforms"] and weight > 0:
-            contrib = weight * 2.0
+            contrib = weight * cfg.scoring.platform
             score += contrib
             if contrib >= 1.5:
                 reasons.append(f"支持{platform}平台")
     
     for tag, weight in pref["tags"].items():
         if tag in game["tags"] and weight > 0:
-            contrib = weight * 1.5
+            contrib = weight * cfg.scoring.tag
             score += contrib
     
     for difficulty, weight in pref["difficulty"].items():
         if difficulty == game["difficulty"] and weight > 0:
-            contrib = weight * 2.0
+            contrib = weight * cfg.scoring.difficulty
             score += contrib
             if contrib >= 1.5:
                 reasons.append(f"难度{difficulty}符合偏好")
     
     for duration, weight in pref["duration"].items():
         if duration == game["duration"] and weight > 0:
-            contrib = weight * 1.0
+            contrib = weight * cfg.scoring.duration
             score += contrib
     
     if pref["multiplayer"] is not None:
         if pref["multiplayer"] and game["multiplayer"]:
-            score += 2.0
+            score += cfg.scoring.multiplayer
             reasons.append("支持多人游玩")
         elif not pref["multiplayer"] and not game["multiplayer"]:
-            score += 2.0
+            score += cfg.scoring.multiplayer
             reasons.append("适合单人游玩")
     
     if game["id"] in profile["feedback"]["liked"]:
-        score += 10.0
+        score += cfg.scoring.liked_boost
     if game["id"] in profile["feedback"]["disliked"]:
-        score -= 100.0
+        score -= cfg.scoring.disliked_penalty
     
-    score += game["rating"] * 0.3
+    score += game["rating"] * cfg.scoring.rating
     
     return round(score, 2), reasons
 
 
-def recommend_based_on_profile(games: list[dict[str, Any]], limit: int = 5) -> list[dict[str, Any]]:
+def recommend_based_on_profile(
+    games: list[dict[str, Any]], 
+    limit: int | None = None
+) -> list[dict[str, Any]]:
+    cfg = get_config()
+    actual_limit = limit if limit is not None else cfg.recommendation.default_limit
     profile = get_user_profile()
     ranked: list[dict[str, Any]] = []
     
@@ -209,10 +248,13 @@ def recommend_based_on_profile(games: list[dict[str, Any]], limit: int = 5) -> l
         ranked.append(item)
     
     ranked.sort(key=lambda g: (g["score"], g["rating"]), reverse=True)
-    return ranked[:limit]
+    return ranked[:actual_limit]
 
 
 def calculate_similarity(game1: dict[str, Any], game2: dict[str, Any]) -> tuple[float, dict[str, float]]:
+    cfg = get_config()
+    sw = cfg.similarity
+    
     tag_overlap = set(game1["tags"]) & set(game2["tags"])
     tag_union = set(game1["tags"]) | set(game2["tags"])
     tag_similarity = len(tag_overlap) / len(tag_union) if tag_union else 0.0
@@ -229,11 +271,11 @@ def calculate_similarity(game1: dict[str, Any], game2: dict[str, Any]) -> tuple[
     multiplayer_match = 1.0 if game1["multiplayer"] == game2["multiplayer"] else 0.0
     
     total_score = (
-        tag_similarity * 0.4 +
-        platform_similarity * 0.2 +
-        genre_similarity * 0.25 +
-        difficulty_match * 0.1 +
-        multiplayer_match * 0.05
+        tag_similarity * sw.tag_overlap +
+        platform_similarity * sw.platform_overlap +
+        genre_similarity * sw.genre_overlap +
+        difficulty_match * sw.difficulty_match +
+        multiplayer_match * sw.multiplayer_match
     )
     
     breakdown = {
@@ -245,7 +287,13 @@ def calculate_similarity(game1: dict[str, Any], game2: dict[str, Any]) -> tuple[
     return total_score, breakdown
 
 
-def recommend_similar_games(game_id: int, limit: int = 4) -> list[dict[str, Any]]:
+def recommend_similar_games(
+    game_id: int, 
+    limit: int | None = None
+) -> list[dict[str, Any]]:
+    cfg = get_config()
+    actual_limit = limit if limit is not None else cfg.recommendation.similar_games_limit
+    
     games = load_games()
     target_game = get_game_by_id(game_id)
     
@@ -253,6 +301,7 @@ def recommend_similar_games(game_id: int, limit: int = 4) -> list[dict[str, Any]
         return []
     
     similar_games: list[dict[str, Any]] = []
+    min_score = cfg.threshold.min_similarity_score
     
     for game in games:
         if game["id"] == game_id:
@@ -260,7 +309,7 @@ def recommend_similar_games(game_id: int, limit: int = 4) -> list[dict[str, Any]
         
         similarity, breakdown = calculate_similarity(target_game, game)
         
-        if similarity > 0:
+        if similarity > min_score:
             item = {
                 **game,
                 "similarity": round(similarity * 100, 1),
@@ -269,7 +318,7 @@ def recommend_similar_games(game_id: int, limit: int = 4) -> list[dict[str, Any]
             similar_games.append(item)
     
     similar_games.sort(key=lambda g: g["similarity"], reverse=True)
-    return similar_games[:limit]
+    return similar_games[:actual_limit]
 
 
 def get_questionnaire_tags() -> list[str]:
@@ -280,11 +329,23 @@ def get_questionnaire_tags() -> list[str]:
     return sorted(all_tags)
 
 
+def get_active_preset() -> str | None:
+    return session.get("active_preset")
+
+
+def set_active_preset(preset_name: str) -> None:
+    if preset_name not in PRESET_CONFIGS:
+        raise ValueError(f"Invalid preset: {preset_name}")
+    session["active_preset"] = preset_name
+    new_cfg = load_preset(preset_name)
+    from config import set_config
+    set_config(new_cfg)
+
+
 @app.route("/")
 def index() -> str:
     profile = get_user_profile()
     games = load_games()
-    recommendations: list[dict[str, Any]] = []
     
     if not profile["profile_initialized"]:
         return redirect(url_for("questionnaire"))
@@ -295,6 +356,8 @@ def index() -> str:
         "index.html",
         recommendations=recommendations,
         has_feedback=len(profile["feedback"]["liked"]) > 0 or len(profile["feedback"]["disliked"]) > 0,
+        active_preset=get_active_preset(),
+        available_presets=list(PRESET_CONFIGS.keys()),
     )
 
 
@@ -353,6 +416,15 @@ def handle_feedback(game_id: int, feedback_type: str) -> str:
 def reset_profile() -> str:
     session.clear()
     return redirect(url_for("questionnaire"))
+
+
+@app.route("/preset/<preset_name>")
+def switch_preset(preset_name: str) -> str:
+    try:
+        set_active_preset(preset_name)
+    except ValueError:
+        pass
+    return redirect(url_for("index"))
 
 
 if __name__ == "__main__":
